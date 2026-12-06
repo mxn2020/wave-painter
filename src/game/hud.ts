@@ -1,4 +1,7 @@
 import texts from "../../config/texts_en.json";
+import { isMuted, toggleMute } from "../audio/tones";
+import { starsFor } from "./stars";
+import { tune as cfg } from "./tune";
 import type { GameConfig } from "./tune";
 import type { Run } from "./types";
 
@@ -18,7 +21,13 @@ interface Nodes {
   body: HTMLElement;
   act: HTMLButtonElement;
   chips: HTMLButtonElement[];
+  steps: HTMLOListElement;
+  stars: HTMLElement;
+  mute: HTMLButtonElement;
 }
+
+let playSince = 0;
+let lastMode = "";
 
 let nodes: Nodes | null = null;
 
@@ -33,12 +42,30 @@ export function mountHud(tune: GameConfig, actions: Actions): void {
   const score = pill(top);
   const lives = pill(top);
   const best = pill(top);
+  const mute = document.createElement("button");
+  mute.type = "button";
+  mute.id = "mute";
+  mute.setAttribute("aria-label", texts.sound);
+  mute.addEventListener("click", () => {
+    toggleMute();
+    mute.textContent = isMuted() ? "\u{1F507}" : "\u{1F50A}";
+  });
+  mute.textContent = isMuted() ? "\u{1F507}" : "\u{1F50A}";
+  top.append(mute);
   const title = document.createElement("h2");
   const body = document.createElement("p");
   const act = document.createElement("button");
   act.type = "button";
   act.addEventListener("click", () => actions.act());
-  panel.append(title, body, act);
+  const steps = document.createElement("ol");
+  for (const line of [texts.step1, texts.step2, texts.step3]) {
+    const li = document.createElement("li");
+    li.textContent = line;
+    steps.append(li);
+  }
+  const stars = document.createElement("p");
+  stars.id = "end-stars";
+  panel.append(title, body, stars, steps, act);
   const chips = colorButtons(tune, bar, actions);
   const jump = document.createElement("button");
   jump.type = "button";
@@ -46,7 +73,7 @@ export function mountHud(tune: GameConfig, actions: Actions): void {
   jump.textContent = texts.jump;
   jump.addEventListener("click", () => actions.jump());
   bar.append(jump);
-  nodes = { score, lives, best, hint, panel, title, body, act, chips };
+  nodes = { score, lives, best, hint, panel, title, body, act, chips, steps, stars, mute };
 }
 
 function colorButtons(tune: GameConfig, bar: HTMLElement, actions: Actions): HTMLButtonElement[] {
@@ -76,6 +103,12 @@ export function paintHud(run: Run): void {
   nodes.best.textContent = `${texts.best} ${run.best}`;
   nodes.lives.classList.toggle("flash", run.mode === "play" && run.lives === 1);
   const tone = hintTone(run);
+  if (run.mode !== lastMode) {
+    playSince = performance.now();
+    lastMode = run.mode;
+  }
+  const quiet = run.mode !== "play" || (!tone.bad && !tone.good && performance.now() - playSince > cfg.hintMs);
+  nodes.hint.classList.toggle("quiet", quiet);
   nodes.hint.textContent = tone.text;
   nodes.hint.classList.toggle("bad", tone.bad);
   nodes.hint.classList.toggle("good", tone.good);
@@ -88,11 +121,16 @@ export function paintHud(run: Run): void {
   if (run.mode === "ready") {
     nodes.title.textContent = texts.title;
     nodes.body.textContent = texts.blurb;
+    nodes.steps.hidden = false;
+    nodes.stars.textContent = "";
     nodes.act.textContent = texts.start;
   }
   if (run.mode === "over") {
     nodes.title.textContent = texts.over;
-    nodes.body.textContent = `${texts.score} ${run.score}. ${texts.best} ${run.best}.`;
+    nodes.body.textContent = `${texts.score} ${run.score} \u00b7 ${texts.best} ${run.best}`;
+    nodes.steps.hidden = true;
+    const n = starsFor(run.score);
+    nodes.stars.textContent = "\u2605".repeat(n) + "\u2606".repeat(cfg.stars.length - n);
     nodes.act.textContent = texts.again;
   }
 }

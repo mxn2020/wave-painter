@@ -28,6 +28,8 @@ export interface GameConfig {
   gateLift: number;
   viewW: number;
   viewH: number;
+  stars: number[];
+  hintMs: number;
 }
 
 interface RawColor {
@@ -57,6 +59,9 @@ interface RawGame {
   gateLift: number;
   viewW: number;
   viewH: number;
+  stars: number[];
+  hintMs: number;
+  landscape: { viewW: number; viewH: number };
 }
 
 function hexValue(hex: string): number {
@@ -64,7 +69,8 @@ function hexValue(hex: string): number {
 }
 
 export function readTune(): GameConfig {
-  const data = raw as RawGame;
+  const data = raw as unknown as RawGame;
+  const wide = typeof window !== "undefined" && window.innerWidth >= 900 && window.innerWidth > window.innerHeight * 1.2;
   const colors = data.colors.map((color) => {
     return {
       id: color.id,
@@ -92,8 +98,10 @@ export function readTune(): GameConfig {
     boatXRatio: data.boatXRatio,
     midRatio: data.midRatio,
     gateLift: data.gateLift,
-    viewW: data.viewW,
-    viewH: data.viewH,
+    viewW: wide ? data.landscape.viewW : data.viewW,
+    viewH: wide ? data.landscape.viewH : data.viewH,
+    stars: data.stars,
+    hintMs: data.hintMs,
   };
 }
 

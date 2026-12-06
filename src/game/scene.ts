@@ -4,6 +4,9 @@ import { paint } from "./draw";
 import { mountHud, paintHud } from "./hud";
 import { bindKeys } from "./keys";
 import { beginRun, createRun, cycleColor, restartRun, setColor, stepRun, tryJump } from "./model";
+import shell from "@geenius/shell";
+import { track } from "../platform/analytics";
+import { starsFor } from "./stars";
 import { loadSave, saveBest } from "../save/save";
 import { tune } from "./tune";
 import type { Run } from "./types";
@@ -73,11 +76,18 @@ export class PlayScene extends Phaser.Scene {
     unlock();
     if (this.run.mode === "ready") {
       beginRun(this.run, tune);
+      this.started(false);
       return;
     }
     if (this.run.mode === "over") {
       restartRun(this.run, tune);
+      this.started(true);
     }
+  }
+
+  private started(again: boolean): void {
+    shell.gameplay.start();
+    track("level_start", { level: 1, again });
   }
 
   private doJump(): void {
@@ -103,6 +113,10 @@ export class PlayScene extends Phaser.Scene {
     if (ended) {
       blip(90, 280, 0.07);
       saveBest(this.run.best);
+      shell.gameplay.stop();
+      const stars = starsFor(this.run.score);
+      track(stars > 0 ? "level_complete" : "level_fail", { level: 1, score: this.run.score, stars });
+      track("best_score", { value: this.run.best });
     }
   }
 }

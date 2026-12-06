@@ -5,7 +5,7 @@
   "again": "Restart",
   "jump": "Jump",
   "hintReady": "Tap, click, or press Enter to launch.",
-  "hintPlay": "Jump just before the gate. Keys 1-3 or the chips set color.",
+  "hintPlay": "Match the gate color, then jump.",
   "hintOver": "Tap Restart or press Enter.",
   "score": "Score",
   "lives": "Lives",
@@ -13,5 +13,10 @@
   "over": "Run over",
   "wrong": "Wrong color",
   "miss": "Missed the crest",
-  "clear": "Gate cleared"
+  "clear": "Gate cleared",
+  "step1": "Pick a color: tap a chip or press 1, 2 or 3.",
+  "step2": "Jump just before a gate: tap, click or press Space.",
+  "step3": "Be the gate's color at the crest to clear it. Three misses end the run.",
+  "sound": "Sound",
+  "stars": "Stars"
 }
