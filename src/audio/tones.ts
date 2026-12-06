@@ -1,4 +1,15 @@
 let ctx: AudioContext | null = null;
+let muted = localStorage.getItem("wave-painter-mute") === "1";
+
+export function isMuted(): boolean {
+  return muted;
+}
+
+export function toggleMute(): boolean {
+  muted = !muted;
+  localStorage.setItem("wave-painter-mute", muted ? "1" : "0");
+  return muted;
+}
 
 function audio(): AudioContext | null {
   if (ctx) {
@@ -33,7 +44,7 @@ export function suspend(): void {
 
 export function blip(freq: number, ms: number, gain: number): void {
   const ac = audio();
-  if (!ac || ac.state !== "running") {
+  if (muted || !ac || ac.state !== "running") {
     return;
   }
   const osc = ac.createOscillator();

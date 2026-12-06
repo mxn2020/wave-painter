@@ -3,8 +3,12 @@ import { nullAds } from "./ads/nullAds";
 import { suspend, unlock } from "./audio/tones";
 import { PlayScene } from "./game/scene";
 import { tune } from "./game/tune";
+import shell from "@geenius/shell";
+import { initAnalytics } from "./platform/analytics";
 import { localPlatform } from "./platform/localPlatform";
 
+shell.init({ gameId: "wave-painter", version: "0.2.0" });
+initAnalytics("0.2.0");
 const ads = nullAds();
 const platform = localPlatform();
 
@@ -31,6 +35,19 @@ document.addEventListener("visibilitychange", () => {
   unlock();
   game.scene.resume("play");
 });
+
+shell.onPause(() => game.scene.pause("play"));
+shell.onResume(() => game.scene.resume("play"));
+window.addEventListener("blur", () => {
+  suspend();
+  game.scene.pause("play");
+});
+window.addEventListener("focus", () => {
+  unlock();
+  game.scene.resume("play");
+});
+shell.loading.done();
+if (new URLSearchParams(location.search).has("debug")) Object.assign(window, { wpGame: game });
 
 void ads.showMidgame("boot").then((result) => {
   if (result === "shown" && platform.name !== "local") {

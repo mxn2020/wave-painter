@@ -2,9 +2,24 @@
   "title": "Wave Painter",
   "lives": 3,
   "colors": [
-    { "id": "rose", "label": "Rose", "hex": "#ff5a7a", "ink": "#121a2b" },
-    { "id": "sea", "label": "Sea", "hex": "#2ec4b6", "ink": "#121a2b" },
-    { "id": "sun", "label": "Sun", "hex": "#f4c95d", "ink": "#121a2b" }
+    {
+      "id": "rose",
+      "label": "Rose",
+      "hex": "#ff5a7a",
+      "ink": "#121a2b"
+    },
+    {
+      "id": "sea",
+      "label": "Sea",
+      "hex": "#2ec4b6",
+      "ink": "#121a2b"
+    },
+    {
+      "id": "sun",
+      "label": "Sun",
+      "hex": "#f4c95d",
+      "ink": "#121a2b"
+    }
   ],
   "amplitude": 72,
   "baseSpeed": 2.05,
@@ -21,5 +36,15 @@
   "midRatio": 0.56,
   "gateLift": 0.78,
   "viewW": 420,
-  "viewH": 740
+  "viewH": 740,
+  "stars": [
+    8,
+    16,
+    24
+  ],
+  "hintMs": 5000,
+  "landscape": {
+    "viewW": 960,
+    "viewH": 540
+  }
 }

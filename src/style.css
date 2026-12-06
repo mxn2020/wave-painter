@@ -28,11 +28,11 @@ html, body {
 
 #game {
   position: fixed;
-  top: 0;
+  top: calc(104px + env(safe-area-inset-top));
   left: 0;
   right: 0;
   bottom: calc(72px + env(safe-area-inset-bottom));
-  background: var(--brand-bg);
+  background: #071422;
 }
 
 #top, #bar, #hint, #panel {
@@ -96,10 +96,10 @@ button:disabled { opacity: 0.45; }
 button.on { outline: 3px solid var(--brand-text); outline-offset: 2px; }
 
 #hint {
-  left: 50%;
-  top: calc(58px + env(safe-area-inset-top));
-  transform: translateX(-50%);
-  width: min(92vw, 360px);
+  left: 8px;
+  right: 8px;
+  top: calc(60px + env(safe-area-inset-top));
+  width: auto;
   text-align: center;
   background: var(--brand-surface);
   border: 1px solid var(--brand-border);
@@ -109,13 +109,14 @@ button.on { outline: 3px solid var(--brand-text); outline-offset: 2px; }
   color: var(--brand-muted);
 }
 
+#hint.quiet { visibility: hidden; }
 #hint.bad { color: var(--brand-danger); }
 #hint.good { color: var(--brand-success); }
 
 #panel {
   z-index: 3;
   left: 50%;
-  top: 46%;
+  top: 55%;
   transform: translate(-50%, -50%);
   width: min(92vw, 340px);
   pointer-events: auto;
@@ -126,7 +127,22 @@ button.on { outline: 3px solid var(--brand-text); outline-offset: 2px; }
 }
 
 #panel[hidden] { display: none; }
+#panel ol { margin: 0 0 10px; padding-inline-start: 20px; color: var(--brand-text); display: grid; gap: 6px; }
+#panel ol[hidden] { display: none; }
+#end-stars { color: #e7a900 !important; font-size: 30px; letter-spacing: 6px; margin: 0 0 6px !important; }
+#end-stars:empty { display: none; }
+#panel button { width: 100%; min-height: 48px; font-size: 17px; font-weight: 700; }
+#mute { margin-inline-start: auto; pointer-events: auto; background: var(--brand-surface); border: 1px solid var(--brand-border); font-size: 18px; padding: 4px 10px; }
 #panel h2 { margin: 0 0 8px; font-size: 18px; }
 #panel p { margin: 0 0 8px; color: var(--brand-muted); }
 
 .flash { outline: 2px solid var(--brand-danger); }
+
+@media (min-width: 900px) and (min-aspect-ratio: 6/5) {
+  #game { top: 56px; }
+  #hint { left: auto; right: 64px; top: calc(8px + env(safe-area-inset-top)); width: min(46vw, 560px); }
+  #top { flex-wrap: nowrap; }
+  #top span { font-size: 16px; }
+  #bar { padding-inline: 16px; }
+  #bar button { font-size: 18px; }
+}
